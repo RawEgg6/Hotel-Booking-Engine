@@ -67,3 +67,4 @@ Three points. Each says what happened, what I did, and what it taught me.
 Things I couldn't do on my own in this phase:
 
 1. I couldn't figure out how I can make the promotions table and have the table only store the rules. I thought I would do the rule calculation in the backend, but then each new promotion would require a backend logic change.
+2. I couldn't figure out how to do the setup commands in the project root as well as learning how to use concurrently to run the back-end as well as the front-end server.
