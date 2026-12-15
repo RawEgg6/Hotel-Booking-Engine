@@ -8,7 +8,7 @@ Commit this before the code. For every Why: High item:
   Expected result:
 
   **Business rules**
-  - A night is a date from check-in up to, but not including, check-out. Dec 10 to Dec 13 is 3 nights: the 10th, 11th and 12th.
+  - A night is a date from check-in up to, but not including, check-out.
   - Rooms offered is how many rooms of a type the hotel puts up for sale on a date. Availability on a night is rooms offered minus rooms booked.
   - All money is stored as whole integers in paise.
 
@@ -43,7 +43,6 @@ Commit this before the code. For every Why: High item:
   - Storing promotion rules as data, so a new promotion needs no code change.
   - Making the last-room booking safe when many guests book at once.
   - Making a repeated booking request create only one booking.
-  - Writing the migration runner and the 60-day seed script.
 
 ## 2. Why sentences
 
