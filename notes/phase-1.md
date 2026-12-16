@@ -5,7 +5,7 @@
 Commit this before the code. For every Why: High item:
 
 - Item: Database schema
-  Expected result:
+- Expected result:
 
   **Business rules**
   - A night is a date from check-in up to, but not including, check-out.
