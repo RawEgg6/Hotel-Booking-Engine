@@ -58,7 +58,7 @@ Three points. Each says what happened, what I did, and what it taught me.
 
 Things I couldn't do on my own in this phase:
 
--
+- i didn't understand how I could send error codes from the service to the controller for the search function. I understood I needed to make a app error class which extends the existing error class which can only contain a message to have it contain a status code as well.
 
 ## 5. Feedback log (from Phase 2 on)
 
