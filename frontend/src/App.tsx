@@ -1,9 +1,25 @@
 import { useState, useEffect } from 'react'
-import { Route, Routes, Navigate } from 'react-router-dom'
+import { Route, Routes, Navigate, useParams, Link } from 'react-router-dom'
 import './App.css'
 import type { Hotel } from "./types"
 
 import HotelList from './pages/HotelList'
+import HotelSearch from './pages/HotelSearch'
+
+function HotelRoute({ hotels }: { hotels: Hotel[] }) {
+  const { hotelId } = useParams()
+  const hotel = hotels.find(h => h.hotel_id === Number(hotelId))
+
+  if (!hotel) {
+    return (
+      <>
+        <h1>Hotel Not Found</h1>
+        <Link to="/hotels">Back to Hotels</Link>
+      </>
+    )
+  }
+  return <HotelSearch hotel={hotel} />
+}
 
 
 function App() {
@@ -11,7 +27,6 @@ function App() {
   const [hotels, setHotels] = useState<Hotel[]>([])
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
-
 
   useEffect(() => {
     const fetchHotels = async () => {
@@ -50,6 +65,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Navigate to="/hotels" replace />} />
       <Route path="/hotels" element={<HotelList hotels={hotels} />} />
+      <Route path="/hotels/:hotelId" element={<HotelRoute hotels={hotels} />} />
     </Routes>
   )
 }
