@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react'
+import { Route, Routes, Navigate } from 'react-router-dom'
 import './App.css'
 import type { Hotel } from "./types"
+
+import HotelList from './pages/HotelList'
+
 
 function App() {
 
@@ -43,17 +47,10 @@ function App() {
   }
 
   return (
-    <div className="App">
-      <h1>Hotels</h1>
-      <ul>
-        {hotels.map(hotel => (
-          <li key={hotel.hotel_id}>
-            <img src={hotel.logo_url} alt={`${hotel.name} logo`} width="50" />
-            {hotel.name}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <Routes>
+      <Route path="/" element={<Navigate to="/hotels" replace />} />
+      <Route path="/hotels" element={<HotelList hotels={hotels} />} />
+    </Routes>
   )
 }
 
