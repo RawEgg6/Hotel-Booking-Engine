@@ -4,6 +4,8 @@ export interface Hotel {
     hotel_id: number;
     name: string;
     logo_url: string;
+    max_stay_nights: number;
+    max_rooms_per_booking: number;
 }
 
 export interface HotelSettings {
@@ -13,7 +15,7 @@ export interface HotelSettings {
 }
 
 export async function findAllHotels(): Promise<Hotel[]> {
-    const result = await pool.query<Hotel>("SELECT hotel_id, name, logo_url FROM hotels ORDER BY hotel_id");
+    const result = await pool.query<Hotel>("SELECT h.hotel_id, h.name, h.logo_url, s.max_stay_nights, s.max_rooms_per_booking FROM hotels h join hotel_settings s on h.hotel_id = s.hotel_id ORDER BY h.hotel_id");
     return result.rows;
 }
 

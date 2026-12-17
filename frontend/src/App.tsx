@@ -1,12 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
-
-export interface Hotel {
-    hotel_id: number;
-    name: string;
-    logo_url: string;
-}
-
+import type { Hotel } from "./types"
 
 function App() {
 
