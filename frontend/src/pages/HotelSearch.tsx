@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
-import type { Hotel, SearchParams } from "../types";
-import { useState } from "react";
+import type { Hotel, SearchParams, AvailableRoom } from "../types";
+import { useState, useEffect } from "react";
 import { validateSearchParams } from "../validateSearch"
 
 interface HotelSearchProps {
@@ -15,6 +15,77 @@ export default function HotelSearch({ hotel }: HotelSearchProps) {
     const [noOfRooms, setNoOfRooms] = useState<string>(searchParams.get("no_of_rooms") ?? "1");
     const [noOfGuests, setNoOfGuests] = useState<string>(searchParams.get("no_of_guests") ?? "1");
     const [message, setMessage] = useState<string | null>(null);
+    
+    
+    const [availableRooms, setAvailableRooms] = useState<AvailableRoom[] | null>(null);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const checkIn = searchParams.get("check_in_date");
+        const checkOut = searchParams.get("check_out_date");
+        if (!checkIn || !checkOut) {
+            setAvailableRooms(null);
+            setError(null);
+            setLoading(false);
+            return;
+        }
+
+        const params: SearchParams = {
+            check_in_date: checkIn,
+            check_out_date: checkOut,
+            no_of_rooms: Number(searchParams.get("no_of_rooms") ?? "1"),
+            no_of_guests: Number(searchParams.get("no_of_guests") ?? "1"),
+        };
+
+        const problem = validateSearchParams(params, hotel);
+        if (problem) {
+            setError(problem);
+            setAvailableRooms(null);
+            setLoading(false);
+            return;
+        }
+
+        const controller = new AbortController();
+
+
+        async function load() {
+            setLoading(true);
+            setError(null);
+            try {
+                const queryParams = new URLSearchParams({
+                    check_in_date: params.check_in_date,
+                    check_out_date: params.check_out_date,
+                    no_of_rooms: String(params.no_of_rooms),
+                    no_of_guests: String(params.no_of_guests),
+                });
+                const res = await fetch(`/api/hotels/${hotel.hotel_id}/search?${queryParams}`, { signal: controller.signal });
+                if (!res.ok) {
+                    const body = await res.json();
+                    throw new Error(body.error || "Failed to fetch available rooms");
+                }
+                const data: AvailableRoom[] = await res.json();
+                setAvailableRooms(data);
+            } catch (err) {
+                if (err instanceof DOMException && err.name === "AbortError") {
+                    console.log("Fetch aborted");
+                    return;
+                }
+                console.error("Error fetching available rooms:", err);
+                setError(err instanceof Error ? err.message : "An unexpected error occurred");
+                setAvailableRooms(null);
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        load();
+        return () => {
+            controller.abort();
+        }
+    }, [searchParams, hotel]);
 
     function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -25,9 +96,9 @@ export default function HotelSearch({ hotel }: HotelSearchProps) {
             no_of_guests: Number(noOfGuests),
         };
 
-        const error = validateSearchParams(params, hotel);
-        setMessage(error);
-        if (error) return;
+        const validationError = validateSearchParams(params, hotel);
+        setMessage(validationError);
+        if (validationError) return;
 
         setSearchParams({
             check_in_date: checkInDate,
@@ -68,6 +139,20 @@ export default function HotelSearch({ hotel }: HotelSearchProps) {
                 {message && <p style={{ color: 'red' }}>{message}</p>}
                 <button type="submit">Search</button>
             </form>
+            {loading && <p>Loading available rooms...</p>}
+            {error && <p style={{ color: 'red' }}>{error}</p>}
+            {availableRooms && availableRooms.length === 0 && <p>No available rooms found for the selected dates.</p>}
+            {availableRooms && availableRooms.length > 0 && (
+                <ul>
+                    {availableRooms.map(room => (
+                        <li key={room.room_type_id}>
+                            <h3>{room.name}</h3>
+                            <p>{room.description}</p>
+                            <p>Total Price: ₹{(room.total_price / 100).toLocaleString("en-IN")}</p>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 }

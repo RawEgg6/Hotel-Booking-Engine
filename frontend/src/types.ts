@@ -12,3 +12,10 @@ export interface SearchParams {
     no_of_rooms: number;
     no_of_guests: number;
 }
+
+export interface AvailableRoom {
+    room_type_id: number;
+    name: string;
+    description: string;
+    total_price: number;
+}
