@@ -9,21 +9,24 @@ interface HotelSearchProps {
 
 export default function HotelSearch({ hotel }: HotelSearchProps) {
     const [searchParams, setSearchParams] = useSearchParams();
-    
-    const [checkInDate, setCheckInDate] = useState<string>(searchParams.get("check_in_date") ?? "");
-    const [checkOutDate, setCheckOutDate] = useState<string>(searchParams.get("check_out_date") ?? "");
-    const [noOfRooms, setNoOfRooms] = useState<string>(searchParams.get("no_of_rooms") ?? "1");
-    const [noOfGuests, setNoOfGuests] = useState<string>(searchParams.get("no_of_guests") ?? "1");
+
+    const checkIn = searchParams.get("check_in_date");
+    const checkOut = searchParams.get("check_out_date");
+    const rooms = searchParams.get("no_of_rooms") ?? "1";
+    const guests = searchParams.get("no_of_guests") ?? "1";
+    const sort = searchParams.get("sort");
+
+    const [checkInDate, setCheckInDate] = useState<string>(checkIn ?? "");
+    const [checkOutDate, setCheckOutDate] = useState<string>(checkOut ?? "");
+    const [noOfRooms, setNoOfRooms] = useState<string>(rooms);
+    const [noOfGuests, setNoOfGuests] = useState<string>(guests);
     const [message, setMessage] = useState<string | null>(null);
-    
-    
+
     const [availableRooms, setAvailableRooms] = useState<AvailableRoom[] | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        const checkIn = searchParams.get("check_in_date");
-        const checkOut = searchParams.get("check_out_date");
         if (!checkIn || !checkOut) {
             setAvailableRooms(null);
             setError(null);
@@ -34,8 +37,8 @@ export default function HotelSearch({ hotel }: HotelSearchProps) {
         const params: SearchParams = {
             check_in_date: checkIn,
             check_out_date: checkOut,
-            no_of_rooms: Number(searchParams.get("no_of_rooms") ?? "1"),
-            no_of_guests: Number(searchParams.get("no_of_guests") ?? "1"),
+            no_of_rooms: Number(rooms),
+            no_of_guests: Number(guests),
         };
 
         const problem = validateSearchParams(params, hotel);
@@ -85,7 +88,7 @@ export default function HotelSearch({ hotel }: HotelSearchProps) {
         return () => {
             controller.abort();
         }
-    }, [searchParams, hotel]);
+    }, [checkIn, checkOut, rooms, guests, hotel]);
 
     function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -105,8 +108,11 @@ export default function HotelSearch({ hotel }: HotelSearchProps) {
             check_out_date: checkOutDate,
             no_of_rooms: noOfRooms,
             no_of_guests: noOfGuests,
+            ...(sort ? { sort } : {}),
         });
     }
+
+    const sortedRooms =  availableRooms && [...availableRooms].sort((a, b) => sort === "desc" ? b.total_price - a.total_price : a.total_price - b.total_price);
 
     return (
         <div>
@@ -141,10 +147,22 @@ export default function HotelSearch({ hotel }: HotelSearchProps) {
             </form>
             {loading && <p>Loading available rooms...</p>}
             {error && <p style={{ color: 'red' }}>{error}</p>}
-            {availableRooms && availableRooms.length === 0 && <p>No available rooms found for the selected dates.</p>}
-            {availableRooms && availableRooms.length > 0 && (
+            {!loading && availableRooms && availableRooms.length === 0 && <p>No available rooms found for the selected dates.</p>}
+            {!loading && availableRooms && availableRooms.length > 0 && (
+                <>
+                <select
+                    value={sort ?? "asc"}
+                    onChange={(e) => {
+                        const next = new URLSearchParams(searchParams);
+                        next.set("sort", e.target.value);
+                        setSearchParams(next);
+                    }}
+                >
+                    <option value="asc">Price: low to high</option>
+                    <option value="desc">Price: high to low</option>
+                </select>
                 <ul>
-                    {availableRooms.map(room => (
+                    {sortedRooms?.map(room => (
                         <li key={room.room_type_id}>
                             <h3>{room.name}</h3>
                             <p>{room.description}</p>
@@ -152,6 +170,7 @@ export default function HotelSearch({ hotel }: HotelSearchProps) {
                         </li>
                     ))}
                 </ul>
+                </>
             )}
         </div>
     );
