@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="The Overlook Hotel">
+  <rect width="200" height="200" rx="24" fill="#1f3a4d"/>
+  <polygon points="10,150 70,60 105,110 130,80 190,150" fill="#dfe9f0"/>
+  <polygon points="70,60 85,82 70,78 58,82" fill="#ffffff"/>
+  <rect x="82" y="118" width="36" height="32" fill="#b5532d"/>
+  <polygon points="78,118 100,100 122,118" fill="#8a3a1c"/>
+  <text x="100" y="180" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#dfe9f0">THE OVERLOOK</text>
+</svg>
